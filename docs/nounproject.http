@@ -1,0 +1,109 @@
+# ------------------------
+# Noun Project related
+# ------------------------
+### Get Client Usage
+# This request uses a pre-request script to generate the OAuth 1.0 signature.
+# You need to define `api_key` and `api_secret` in your http-client.env.json or environment.
+< {%
+
+    const apiKey = "YOUR_API_KEY_HERE";
+    const apiSecret = "YOUR_API_SECRET_HERE";
+
+    function percentEncode(str) {
+        return encodeURIComponent(str).replace(/[!'()*]/g, function(c) {
+            return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+        });
+    }
+
+    const method = "GET";
+    const url = "https://api.thenounproject.com/v2/client/usage";
+    const nonce = Math.random().toString(36).substring(2);
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+
+    const params = {
+        "oauth_consumer_key": apiKey,
+        "oauth_nonce": nonce,
+        "oauth_signature_method": "HMAC-SHA1",
+        "oauth_timestamp": timestamp,
+        "oauth_version": "1.0"
+    };
+
+    // Construct Base String
+    const sortedKeys = Object.keys(params).sort();
+    const paramString = sortedKeys.map(k => percentEncode(k) + "=" + percentEncode(params[k])).join("&");
+    const baseString = method + "&" + percentEncode(url) + "&" + percentEncode(paramString);
+    const signingKey = percentEncode(apiSecret) + "&";
+
+    // HMAC-SHA1
+    const signature = crypto.hmac.sha1()
+        .withTextSecret(signingKey)
+        .updateWithText(baseString)
+        .digest()
+        .toBase64();
+    
+    request.variables.set("url", url);
+    const authHeader = `OAuth oauth_consumer_key="${apiKey}", oauth_nonce="${nonce}", oauth_signature="${percentEncode(signature)}", oauth_signature_method="HMAC-SHA1", oauth_timestamp="${timestamp}", oauth_version="1.0"`;
+    request.variables.set("authHeader", authHeader);
+
+%}
+GET {{url}}
+Authorization: {{authHeader}}
+
+### Download Icon
+< {%
+
+    const apiKey = "YOUR_API_KEY_HERE";
+    const apiSecret = "YOUR_API_SECRET_HERE";
+
+    function percentEncode(str) {
+        return encodeURIComponent(str).replace(/[!'()*]/g, function(c) {
+            return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+        });
+    }
+
+    const method = "GET";
+    const url = "https://api.thenounproject.com/v2/icon/7531072/download";
+    const nonce = Math.random().toString(36).substring(2);
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+
+    const params = {
+        "color": "FF0000",
+        "filetype": "png",
+        "oauth_consumer_key": apiKey,
+        "oauth_nonce": nonce,
+        "oauth_signature_method": "HMAC-SHA1",
+        "oauth_timestamp": timestamp,
+        "oauth_version": "1.0",
+        "size": "200"
+    };
+
+    // Construct Base String
+    const sortedKeys = Object.keys(params).sort();
+    const paramString = sortedKeys.map(k => percentEncode(k) + "=" + percentEncode(params[k])).join("&");
+    const baseString = method + "&" + percentEncode(url) + "&" + percentEncode(paramString);
+    const signingKey = percentEncode(apiSecret) + "&";
+
+    // HMAC-SHA1
+    const signature = crypto.hmac.sha1()
+        .withTextSecret(signingKey)
+        .updateWithText(baseString)
+        .digest()
+        .toBase64();
+
+    request.variables.set("url", url + "?color=FF0000&filetype=png&size=200");
+    const authHeader = `OAuth oauth_consumer_key="${apiKey}", oauth_nonce="${nonce}", oauth_signature="${percentEncode(signature)}", oauth_signature_method="HMAC-SHA1", oauth_timestamp="${timestamp}", oauth_version="1.0"`;
+    request.variables.set("authHeader", authHeader);
+
+%}
+GET {{url}}
+Authorization: {{authHeader}}
+
+# ------------------------
+# MCP related
+# ------------------------
+###
+GET http://localhost:3001/sse
+
+###
+POST http://localhost:3001/mcp/message?sessionId=<provide-the-session-id-from-the-SSE-endpoint>
+

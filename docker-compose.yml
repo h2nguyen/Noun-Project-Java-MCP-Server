@@ -1,0 +1,45 @@
+services:
+  mcp-server:
+    build: .
+    image: noun-project-java-mcp-server
+    container_name: mcp-server
+    env_file:
+      - .env
+    ports:
+      - "3001:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - noun-project-mcp-network
+
+  # MCP Inspector is a great tool to test MCP servers
+  mcp-inspector:
+    image: node:22-slim
+    container_name: mcp-inspector
+    ports:
+      - "6274:6274"
+    working_dir: /app
+    environment:
+      - DANGEROUSLY_OMIT_AUTH=true
+      - HOST=0.0.0.0
+    command: >
+      sh -c "npm install -g @modelcontextprotocol/inspector && npx @modelcontextprotocol/inspector http://mcp-server:8080/sse"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:6274', (res) => { if (res.statusCode === 200) process.exit(0); else process.exit(1); }).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 2s
+      retries: 20
+      start_period: 30s
+    depends_on:
+      mcp-server:
+        condition: service_healthy
+    networks:
+      - noun-project-mcp-network
+
+networks:
+  noun-project-mcp-network:
+    driver: bridge

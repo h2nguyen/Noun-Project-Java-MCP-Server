@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: Noun Project Java MCP Server
+  main:
+    web-application-type: servlet
+  ai:
+    mcp:
+      server:
+        enabled: true
+        name: noun-project-java-mcp-server
+        version: 1.0.0
+        annotation-scanner:
+          enabled: true
+        protocol: sse
+        sse-endpoint: /sse
+        sse-message-endpoint: /mcp/message
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+nounproject:
+  api-key: ${NOUN_PROJECT_API_KEY:your_api_key_here}
+  api-secret: ${NOUN_PROJECT_API_SECRET:your_api_secret_here}
+  cors:
+    allowed-origins: "*"
+    allowed-methods: "*"
+    allowed-headers: "*"
+    mapping: "/**"
